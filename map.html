@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MAMBA · mapa interactivo</title>
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #332342; color: #fff8e9; overflow: hidden; }
+    #scene { position: fixed; inset: 0; }
+    canvas { display: block; }
+    .grain { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 35%, transparent 52%, #25142b77 125%); }
+    .brand { position: fixed; top: 18px; left: 20px; pointer-events: none; background:#251832dc; padding:9px 12px; border-radius:6px; backdrop-filter:blur(8px); }
+    .brand h1 { margin: 4px 0 0; font-family: Georgia, serif; font-weight: 900; font-size: 22px; letter-spacing: -.055em; line-height: .9; }
+    .brand p { display: none; }
+    .tools { position: fixed; top: 18px; right: 18px; display: flex; gap: 7px; }
+    button { cursor: pointer; font: inherit; }
+    .tool { border: 1px solid #ffffff80; background: #251832dd; color: #fff8eb; border-radius: 6px; padding: 9px 12px; font-size: 11px; font-weight: 750; backdrop-filter: blur(18px); transition: background .2s, border-color .2s; }
+    .tool:hover { background: #693b93; border-color: #ffe26c; }
+    .hint { position: fixed; right: 20px; bottom: 20px; color: #fff6eb; background: #251832d9; border: 1px solid #fff4; border-radius: 6px; padding: 8px 10px; font-size: 12px; backdrop-filter: blur(12px); }
+    .loading { position: fixed; inset: 0; display: grid; place-items: center; background: #332342; color: #ffe58d; z-index: 10; font-size: 13px; letter-spacing: .1em; }
+    .loading[hidden] { display: none; }
+    .map-retry { display: grid; justify-items: center; gap: 14px; padding: 24px; max-width: 380px; text-align: center; line-height: 1.5; letter-spacing: 0; }
+    .map-retry button { background: #ffe182; color: #2c203e; border: 0; border-radius: 4px; padding: 11px 18px; font-weight: 800; }
+    @media (max-width: 760px) { .brand { top: 12px; left: 12px; padding:7px 9px; } .brand h1 { font-size: 18px; } .brand h1 img { height:19px!important; width:26px!important; } .tools { top: 12px; right: 12px; } .tool { padding: 9px 11px; font-size: 12px; } .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="scene"></div><div class="grain"></div>
+  <div class="brand"><h1><img src="/mamba-mark.png" alt="" style="height:28px;width:38px;object-fit:contain;vertical-align:middle;margin-right:7px">MAMBA</h1><p>Explora el espacio y selecciona una mesa</p></div>
+  <div class="tools"><button class="tool" id="reset" aria-label="Centrar mapa">↻ Centrar</button></div>
+  <div class="hint">Mesas identificadas · toca una para ver sus detalles</div>
+  <div class="loading" id="loading">PREPARANDO EL MAPA…</div>
+  <script>
+    window.setTimeout(() => {
+      const loading = document.getElementById('loading');
+      if (!loading.hidden) {
+        loading.innerHTML = '<div class="map-retry"><strong>No se pudo abrir el mapa 3D.</strong><span>Comprueba que tu navegador admita WebGL e inténtalo otra vez.</span><button type="button" onclick="location.reload()">Reintentar</button></div>';
+      }
+    }, 12000);
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const mount = document.getElementById('scene');
+    const scene = new THREE.Scene(); scene.background = new THREE.Color('#342647'); scene.fog = new THREE.Fog('#342647', 42, 75);
+    const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, .1, 120);
+    camera.position.set(19, 23, 24);
+    const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth,innerHeight);
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.3;
+    mount.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0,0,-.4); controls.enableDamping=true; controls.dampingFactor=.08;
+    controls.maxPolarAngle=Math.PI/2.04; controls.minDistance=12; controls.maxDistance=55;
+
+    scene.add(new THREE.HemisphereLight('#fff4d5','#714a9b',2.15));
+    const sun = new THREE.DirectionalLight('#ffe7b1',2.8); sun.position.set(-11,25,13); sun.castShadow=true;
+    sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-19,right:19,top:20,bottom:-20,near:1,far:60}); sun.shadow.bias=-.0002; scene.add(sun);
+    const glow = new THREE.PointLight('#e899ee',26,16,2); glow.position.set(0,4,0); scene.add(glow);
+    const venue = new THREE.Group(); venue.name='MAMBA · escenario 3D'; scene.add(venue);
+    const MAT = {
+      floor: new THREE.MeshStandardMaterial({color:'#d2beaa',roughness:1}),
+      concrete:new THREE.MeshStandardMaterial({color:'#baa9a9',roughness:.98}),
+      peach:new THREE.MeshStandardMaterial({color:'#ac86a4',roughness:.92}),
+      orange:new THREE.MeshStandardMaterial({color:'#6c47a4',roughness:.72,side:THREE.DoubleSide}),
+      orange2:new THREE.MeshStandardMaterial({color:'#4c2a82',roughness:.8,side:THREE.DoubleSide}),
+      dark:new THREE.MeshStandardMaterial({color:'#352b42',roughness:.72}),
+      top:new THREE.MeshStandardMaterial({color:'#22d7bf',emissive:'#077a75',emissiveIntensity:.28,roughness:.58,side:THREE.DoubleSide}),
+      edge:new THREE.MeshStandardMaterial({color:'#594267',roughness:.82}),
+      tan:new THREE.MeshStandardMaterial({color:'#b895bd',roughness:.72}),
+      bark:new THREE.MeshStandardMaterial({color:'#61415a',roughness:1}),
+      leaf:new THREE.MeshStandardMaterial({color:'#39785c',roughness:1}),
+      leaf2:new THREE.MeshStandardMaterial({color:'#4f9a70',roughness:1}),
+      brass:new THREE.MeshStandardMaterial({color:'#d1ab7c',metalness:.45,roughness:.34}),
+      fabric:new THREE.MeshStandardMaterial({color:'#e9d9cb',roughness:.95,side:THREE.DoubleSide}),
+      warm:new THREE.MeshStandardMaterial({color:'#fff0a0',emissive:'#e0bf55',emissiveIntensity:1.1}),
+    };
+    const layoutZ=z=>z*.82;
+    const box=(parent,x,y,z,w,h,d,mat,name)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,parent===venue?layoutZ(z):z);m.castShadow=true;m.receiveShadow=true;if(name)m.name=name;parent.add(m);return m;};
+    const cylinder=(parent,x,y,z,rt,rb,h,mat,segments=24)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),mat);m.position.set(x,y,parent===venue?layoutZ(z):z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
+    const sphere=(parent,x,y,z,r,mat,detail=0)=>{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,detail),mat);m.position.set(x,y,parent===venue?layoutZ(z):z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
+    function beam(parent,a,b,r,mat){const v1=new THREE.Vector3(a[0],a[1],parent===venue?layoutZ(a[2]):a[2]),v2=new THREE.Vector3(b[0],b[1],parent===venue?layoutZ(b[2]):b[2]),delta=v2.clone().sub(v1);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,delta.length(),8),mat);m.position.copy(v1).add(v2).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());m.castShadow=true;parent.add(m);return m;}
+    function label(text, color='#fff2dc', size=128){const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');ctx.clearRect(0,0,256,256);ctx.font=`800 ${size}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.shadowColor='#000';ctx.shadowBlur=7;ctx.fillText(String(text),128,130);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;return m;}
+    function placeTableLabel(group,id,y,scale){
+      const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#291b3d';ctx.beginPath();ctx.roundRect(17,17,222,222,48);ctx.fill();
+      ctx.strokeStyle='#fff0bd';ctx.lineWidth=9;ctx.stroke();
+      ctx.fillStyle='#fffef5';ctx.font=`900 ${String(id).length>2?86:120}px Arial`;
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(id),128,133);
+      const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+      const badge=new THREE.Mesh(new THREE.PlaneGeometry(scale,scale),new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+      badge.rotation.x=-Math.PI/2;badge.position.y=y;badge.renderOrder=2;group.add(badge);
+    }
+    const pickables=[]; const tableGroups=[]; const groupsById=new Map();
+    function register(group,id,kind,zone){group.name=`Mesa ${id}`;group.userData={id,kind,zone};group.traverse(obj=>{if(obj.isMesh){obj.userData.tableId=id;pickables.push(obj);}});tableGroups.push(group);groupsById.set(id,group);}
+
+    // Piso y bordes: frente abierto hacia el observador.
+    box(venue,0,-.24,0,19,.46,19,MAT.floor,'Superficie principal');
+    box(venue,0,-.49,0,20,.17,20,MAT.edge);
+    box(venue,0,.38,-11.24,19.2,1.24,.43,MAT.peach,'Muro posterior');
+    box(venue,-9.42,.31,-.6,.35,1.05,17.5,MAT.concrete,'Muro lateral izquierdo');
+    box(venue,9.42,.31,-.8,.35,1.05,17.2,MAT.concrete,'Muro lateral derecho');
+    box(venue,-8.65,.12,10.9,1.6,.44,.5,MAT.concrete);
+
+    // Tarima posterior y entramado del escenario.
+    box(venue,0,.22,-9.96,7.0,.52,2.35,MAT.dark,'Escenario');
+    box(venue,0,.52,-8.9,7.15,.18,.27,MAT.edge);
+    for(let i=0;i<12;i++){const x=-4.5+i*.82;beam(venue,[x,.48,-11.15],[x,3.35,-11.15],.045,MAT.bark);}
+    for(let j=0;j<5;j++)beam(venue,[-4.7,.95+j*.52,-11.15],[4.7,.95+j*.52,-11.15],.035,MAT.bark);
+    const disc=cylinder(venue,0,2.4,-10.96,1.16,1.16,.11,MAT.fabric,48);disc.rotation.x=Math.PI/2;
+    for(let k=0;k<7;k++)beam(venue,[0,.57,-10.73],[Math.sin(k*2.4)*.45,1.4+k*.16,-10.7],.032,MAT.dark);
+    for(let i=0;i<3;i++){cylinder(venue,-.95+i*.9,.83,-9.62,.11,.11,.7,MAT.tan);sphere(venue,-.95+i*.9,1.31,-9.62,.18,MAT.fabric);}
+
+    // Barras y terrazas laterales.
+    box(venue,7.2,.12,-2.7,3.9,.28,7.15,MAT.peach,'Terraza C1–C4');
+    box(venue,7.2,.12,8.9,3.9,.28,3.6,MAT.peach,'Barra delantera');
+    // Plataforma A–H con frente curvo, como en el plano.
+    const curve=new THREE.Shape();curve.moveTo(-9.28,-1.15);curve.lineTo(-7.8,-1.15);
+    curve.bezierCurveTo(-5.8,-1.15,-5.65,-2.25,-5.65,-3.25);
+    curve.lineTo(-5.65,-3.65);curve.bezierCurveTo(-5.65,-5.2,-6.8,-5.65,-7.8,-5.65);
+    curve.lineTo(-9.28,-5.65);curve.closePath();
+    const curvedPlatform=new THREE.Mesh(new THREE.ExtrudeGeometry(curve,{depth:.34,bevelEnabled:false,curveSegments:24}),MAT.peach);
+    curvedPlatform.rotation.x=-Math.PI/2;curvedPlatform.position.y=.04;curvedPlatform.receiveShadow=true;curvedPlatform.name='Zona semicircular A–H';venue.add(curvedPlatform);
+    box(venue,-7.05,.28,9.0,4.65,.56,3.55,MAT.tan,'Zona VIP elevada');
+    function bar(x,z){cylinder(venue,x,.38,z,1.25,1.18,.58,MAT.dark,36);cylinder(venue,x,.73,z,1.35,1.34,.19,MAT.edge,36);const glyph=label('🍸','#ffe0ad',105);glyph.position.set(x,.84,layoutZ(z));glyph.scale.set(1.45,1.45,1.45);venue.add(glyph);}
+    bar(7.4,-9.35);bar(7.3,9.38);
+    // Acceso a baños junto al costado derecho del escenario.
+    box(venue,4.28,.33,-9.65,1.28,.65,1.34,MAT.peach,'Baños');
+    box(venue,3.82,.73,-9.3,.36,.58,.08,MAT.dark);
+    box(venue,4.55,.73,-9.3,.36,.58,.08,MAT.dark);
+
+    // Árbol de la esquina superior izquierda.
+    cylinder(venue,-7.6,1.35,-8.8,.25,.42,2.65,MAT.bark,9);
+    for(const [dx,dy,dz,r] of [[0,3.2,0,1.45],[-.85,2.85,.2,1.05],[.8,2.85,.1,1.15],[-.25,3.7,-.55,.9],[.35,3.7,.45,.83]]){
+      sphere(venue,-7.6+dx,dy,-8.8+dz,r,MAT.leaf,1);
+      sphere(venue,-7.55+dx,dy+.28,-8.82+dz,r*.68,MAT.leaf2,1);
+    }
+
+    // Estructura central: pista circular naranja y pérgola abierta.
+    cylinder(venue,0,.055,1.0,3.12,3.12,.11,MAT.orange,64);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(3.13,.11,10,96),MAT.orange2);
+    rim.rotation.x=Math.PI/2;rim.position.set(0,.15,layoutZ(1));rim.name='Contorno de la pista';venue.add(rim);
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;beam(venue,[0,.125,1],[Math.cos(a)*3.05,.125,1+Math.sin(a)*3.05],.035,MAT.orange2);}
+    cylinder(venue,0,.21,1,.86,.86,.28,MAT.orange2,48);
+    for(let i=0;i<7;i++){const a=i*Math.PI*2/7;beam(venue,[Math.cos(a)*2.65,.14,1+Math.sin(a)*2.65],[Math.cos(a+.25)*.35,2.85,1+Math.sin(a+.25)*.35],.078,MAT.bark);}
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;beam(venue,[0,2.75,1],[Math.cos(a)*.72,2.35,1+Math.sin(a)*.72],.04,MAT.brass);}
+    cylinder(venue,0,2.7,1,.1,.1,.56,MAT.bark);
+    sphere(venue,0,3.05,1,.17,MAT.warm,1);
+
+    function blackTable(id,x,z,w=1,d=.88,rotation=0,zone='Zona principal'){
+      const g=new THREE.Group();g.position.set(x,zone==='Zona VIP'?.55:zone==='Zona A–H'?.4:.14,layoutZ(z));g.rotation.y=rotation;venue.add(g);
+      box(g,0,.68,0,w,.15,d,MAT.top).userData.surface=true;
+      box(g,0,.59,0,w*.93,.1,d*.91,MAT.edge);
+      for(const sx of [-1,1])for(const sz of [-1,1])box(g,sx*(w/2-.13),.3,sz*(d/2-.12),.1,.56,.1,MAT.dark);
+      if(w>1.15){box(g,0,.31,d/2+.25,w*.83,.4,.32,MAT.dark);box(g,0,.31,-d/2-.25,w*.83,.4,.32,MAT.dark);}
+      placeTableLabel(g,id,.775,w>1.1?.56:.48);
+      register(g,id,w>=1.3?'Cabina grande':w>1.05?'Mesa mediana':'Mesa numerada',zone);return g;
+    }
+    function highTable(id,x,z){
+      const g=new THREE.Group();g.position.set(x,z>7?.55:.15,layoutZ(z));venue.add(g);
+      cylinder(g,0,.06,0,.26,.29,.08,MAT.edge);
+      cylinder(g,0,.54,0,.055,.065,.92,MAT.brass);
+      cylinder(g,0,1.04,0,.43,.43,.09,MAT.tan,28);
+      cylinder(g,0,1.105,0,.4,.4,.025,MAT.top,28).userData.surface=true;
+      placeTableLabel(g,id,1.14,.38);
+      register(g,id,'Mesa alta','Zona principal');return g;
+    }
+    const numeric=[
+      ['17',-7.8,-6.8],['16',-5.65,-6.85],['19',-1.65,-6.95],['20',-.1,-6.95],['14',3.85,-6.75],
+      ['18',-7.2,-4.92],['22',-5.55,-4.95],['15',-3.8,-4.94],['13',5.05,-4.85],
+      ['7',-2.55,-2.2],['8',-.88,-2.8],['9',2.18,-2.45],['23',-5,-2.53],
+      ['6',-3.47,.08],['1',-.7,-.36],['2',.8,-.36],['3',-.7,1.25],['4',.8,1.25],['10',3.1,.1],
+      ['5',-3.2,2.32],['11',3.35,2.35],['24',5.48,2.15],['25',5.48,3.65],['12',1.2,4.65],['21',-1.35,4.95]
+    ];
+    numeric.forEach(([id,x,z])=>blackTable(id,x,z,1,.88));
+    // Bloque de sofás A–H.
+    [['A',-8.35,2.1],['B',-8.35,3.55],['C',-8.35,5],['D',-8.35,6.45],
+     ['F',-6.75,2.1],['E',-6.75,3.55],['G',-6.75,5],['H',-6.75,6.45]].forEach(([id,x,z])=>blackTable(id,x,z,1.2,1.02,0,'Zona A–H'));
+    // Cabinas C1–C4 junto a la barra.
+    [['C1',7.15,-6.05],['C2',7.15,-3.85],['C3',7.15,-1.6],['C4',7.15,.7]].forEach(([id,x,z])=>{
+      blackTable(id,x,z,1.55,1.45,0,'Cabinas laterales');
+    });
+    blackTable('T1',-8.1,8.75,1.2,1.02,0,'Zona VIP');
+    // Mesas altas color café. Incluye las posiciones que aparecen tachadas en el plano original.
+    const high=[['R',-4,-6.9],['S',-2.75,-6.9],['T',3.88,-8.84],['U',5.22,-8.83],
+      ['I',6.22,-5.55],['J',6.22,-3.8],['K',6.22,-1.56],['L',6.22,.75],
+      ['M',4.25,5.3],['N',3.45,6.12],['O',-4,5.68],['P',-5.65,4.28],['Q',-5.2,2.05],
+      ['EX1',-6.55,8.65],['EX2',-5.05,8.65],['EX3',-6.55,10.35],['EX4',-5.05,10.35]];
+    high.forEach(([id,x,z])=>{const g=highTable(id,x,z);if(z>7)g.userData.zone='Zona VIP';if(x>5)g.userData.zone='Terraza lateral';});
+    // DJ en el acceso central, con consola baja.
+    box(venue,.1,.42,8.95,1.25,.55,.48,MAT.edge,'Consola del DJ');
+    box(venue,.1,.74,8.95,1.08,.1,.42,MAT.dark);
+    for(const x of [-.25,.35])cylinder(venue,x,.82,8.95,.16,.16,.035,MAT.brass,24);
+    cylinder(venue,.1,.87,8.15,.29,.38,1.25,MAT.bark,12);
+    sphere(venue,.1,1.7,8.15,.33,MAT.tan,1);
+    for(const s of [-1,1])beam(venue,[.1+s*.28,1.22,8.15],[.1+s*.62,1.56,8.65],.09,MAT.tan);
+    // Luz decorativa de la entrada.
+    for(const x of [-1.1,1.1]){sphere(venue,x,1.65,9.8,.13,MAT.warm,1);cylinder(venue,x,.8,9.8,.025,.025,1.6,MAT.brass,8);}
+
+    let selected=null; const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+    const original=new Map();
+    tableGroups.forEach(g=>g.traverse(o=>{if(o.isMesh&&o.userData.surface)original.set(o,o.material);}));
+    // La tapa de cada mesa (también las altas) comparte estos tres estados.
+    const availableMat=new THREE.MeshStandardMaterial({color:'#22d7bf',emissive:'#087a75',emissiveIntensity:.38,roughness:.44,side:THREE.DoubleSide});
+    const occupiedMat=new THREE.MeshStandardMaterial({color:'#cf3d88',emissive:'#751c50',emissiveIntensity:.4,roughness:.52,side:THREE.DoubleSide});
+    const highlight=new THREE.MeshStandardMaterial({color:'#ffea63',emissive:'#ad8f18',emissiveIntensity:.55,roughness:.4,side:THREE.DoubleSide});
+    let occupiedIds=new Set();
+    function updateAvailability(ids){
+      occupiedIds=new Set(ids.map(String));
+      tableGroups.forEach(g=>g.traverse(o=>{if(original.has(o))o.material=g===selected?highlight:occupiedIds.has(g.userData.id)?occupiedMat:availableMat;}));
+      if(selected)parent.postMessage({type:'mamba:table',table:{...selected.userData,occupied:occupiedIds.has(selected.userData.id)}},location.origin);
+    }
+    addEventListener('message',e=>{
+      if(e.origin!==location.origin || e.data?.type!=='mamba:availability')return;
+      updateAvailability(Array.isArray(e.data.ids)?e.data.ids:[]);
+    });
+    function select(g){
+       if(selected)selected.traverse(o=>{if(original.has(o))o.material=occupiedIds.has(selected.userData.id)?occupiedMat:availableMat;});
+       selected=g;
+       if(!g){parent.postMessage({type:'mamba:table',table:null},location.origin);return;}
+       g.traverse(o=>{if(original.has(o))o.material=highlight;});
+       const {id,kind,zone}=g.userData;
+       parent.postMessage({type:'mamba:table',table:{id,kind,zone,occupied:occupiedIds.has(id)}},location.origin);
+    }
+    let down=null;
+    renderer.domElement.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY});
+    renderer.domElement.addEventListener('pointerup',e=>{
+      if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)return;
+      pointer.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);raycaster.setFromCamera(pointer,camera);
+      const hit=raycaster.intersectObjects(pickables,false)[0]; select(groupsById.get(hit?.object.userData.tableId)||null);
+    });
+    renderer.domElement.addEventListener('pointermove',e=>{
+      pointer.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);raycaster.setFromCamera(pointer,camera);
+      renderer.domElement.style.cursor=raycaster.intersectObjects(pickables,false).length?'pointer':'grab';
+    });
+     document.getElementById('reset').onclick=()=>{controls.target.set(0,0,-.4);camera.position.set(19,23,24);controls.update();select(null);};
+    addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+    function frame(){requestAnimationFrame(frame);controls.update();renderer.render(scene,camera);}frame();
+     document.getElementById('loading').hidden=true;
+     parent.postMessage({type:'mamba:map-ready',ids:tableGroups.map(g=>g.userData.id)},location.origin);
+  </script>
+</body>
+</html>

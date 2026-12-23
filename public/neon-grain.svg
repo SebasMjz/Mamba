@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280">
+  <filter id="grain">
+    <feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" stitchTiles="stitch" seed="11"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <rect width="280" height="280" filter="url(#grain)" opacity=".25" style="mix-blend-mode:screen"/>
+</svg>

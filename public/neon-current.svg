@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="plasma" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#1715a7"/>
+      <stop offset=".19" stop-color="#12c8e3"/>
+      <stop offset=".36" stop-color="#b27aff"/>
+      <stop offset=".55" stop-color="#f22bb6"/>
+      <stop offset=".73" stop-color="#ff744b"/>
+      <stop offset=".88" stop-color="#f3e55e"/>
+      <stop offset="1" stop-color="#3cd6de"/>
+    </linearGradient>
+    <linearGradient id="electric" x1="0" x2="1" y1=".2" y2=".8">
+      <stop stop-color="#3913a7"/>
+      <stop offset=".24" stop-color="#8c3fff"/>
+      <stop offset=".45" stop-color="#ff3eaa"/>
+      <stop offset=".65" stop-color="#f96b42"/>
+      <stop offset=".82" stop-color="#36d4ed"/>
+      <stop offset="1" stop-color="#271096"/>
+    </linearGradient>
+    <linearGradient id="aqua" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#120b38"/>
+      <stop offset=".25" stop-color="#1756da"/>
+      <stop offset=".5" stop-color="#45e0de"/>
+      <stop offset=".76" stop-color="#c280ff"/>
+      <stop offset="1" stop-color="#11102e"/>
+    </linearGradient>
+    <radialGradient id="haze">
+      <stop stop-color="#ad27f8" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#ad27f8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="flow" x="-15%" y="-25%" width="130%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency=".008 .018" numOctaves="2" seed="8" result="waves"/>
+      <feDisplacementMap in="SourceGraphic" in2="waves" scale="58" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+    <filter id="soft" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="25"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="#0b0816"/>
+  <ellipse cx="1240" cy="390" rx="660" ry="510" fill="url(#haze)"/>
+  <g filter="url(#flow)">
+    <path d="M1080-210 C883-33 1176 75 954 204 C736 328 1110 345 886 515 C745 624 783 861 1028 1098 L1595 1096 C1347 854 1451 660 1213 555 C1080 496 1440 358 1214 226 C1104 160 1395 36 1423-210Z" fill="url(#plasma)" opacity=".93"/>
+    <path d="M1435-200 C1286 16 1638 159 1375 303 C1160 421 1599 565 1290 713 C1170 774 1378 918 1525 1050 L1900 1000 L1900-200Z" fill="url(#electric)" opacity=".86"/>
+    <path d="M835-160 C738 82 1004 126 752 341 C617 455 807 517 634 703 C505 841 581 1026 696 1101 L919 1101 C656 862 1047 773 841 605 C701 493 1051 364 920 229 C807 109 1040-21 1059-160Z" fill="url(#aqua)" opacity=".76"/>
+    <path d="M1640 45 C1358 65 1570 288 1343 367 C1154 434 1547 581 1318 705 C1144 799 1375 972 1504 1080 L1860 1080Z" fill="url(#electric)" opacity=".52" filter="url(#soft)"/>
+  </g>
+</svg>

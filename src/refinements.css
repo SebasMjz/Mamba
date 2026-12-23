@@ -1,0 +1,78 @@
+/* Mapa 3D: señal de agotado que conserva la escena visible. */
+.map-sold-out iframe { filter: saturate(.7) brightness(.72); }
+.soldout-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; display: grid; place-items: center; }
+.soldout-tape {
+  position: absolute; width: 150%; left: -25%; display: flex; align-items: center; justify-content: center;
+  min-height: 51px; padding: 8px 0; overflow: hidden; white-space: nowrap;
+  background: repeating-linear-gradient(110deg,#ffe36c 0 38px,#f4cb55 38px 49px,#201d23 49px 54px);
+  color: #211e25; border-top: 3px solid #201d23; border-bottom: 3px solid #201d23;
+  font: 900 clamp(15px,2.5vw,25px) Manrope,sans-serif; letter-spacing: .23em;
+  box-shadow: 0 10px 25px #0009; text-align: center;
+}
+.tape-top { top: 14%; transform: rotate(-13deg); }
+.tape-bottom { bottom: 12%; transform: rotate(13deg); }
+.soldout-stamp {
+  z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 27px 39px 24px; transform: rotate(-5deg);
+  background: #f4a0b3; border: 5px solid #2a2228; box-shadow: 12px 14px 0 #201b24,0 25px 50px #0008;
+  color: #292128;
+}
+.soldout-stamp span { font-size: 10px; font-weight: 900; letter-spacing: .15em; }
+.soldout-stamp strong { font: 900 clamp(57px,7vw,100px)/.83 Manrope,sans-serif; letter-spacing: -.1em; color: #dc3825; margin: 15px 0; text-shadow: 3px 3px 0 #fff5da; }
+.soldout-stamp small { font-size: 10px; font-weight: 900; letter-spacing: .1em; }
+.soldout-chip { background: #e33d2a; color: #fff; padding: 6px 8px; border-radius: 2px; font-size: 10px; letter-spacing: .08em; font-weight: 900; white-space: nowrap; }
+.soldout-sidebar-card {
+  display: flex; flex-direction: column; gap: 9px; margin: 23px 0 25px;
+  padding: 24px; background: repeating-linear-gradient(130deg,#ffe6a6 0 50px,#ffdc85 50px 100px);
+  border: 2px solid #2b252b; box-shadow: 6px 6px 0 #e5442b; color: #30262b;
+}
+.soldout-sidebar-card span { color: #b32c22; font-size: 11px; font-weight: 900; letter-spacing: .18em; }
+.soldout-sidebar-card strong { font: 900 25px Manrope,sans-serif; letter-spacing: -.05em; line-height: 1.15; }
+.soldout-sidebar-card small { font-size: 11px; font-weight: 700; }
+.map-sold-out .map-watermark { z-index: 3; }
+.map-sidebar:has(.soldout-sidebar-card) .map-note { margin-top: auto; }
+.map-page .event-chip { flex-wrap: wrap; }
+
+/* Panel: previsualizaciones y controles compactos en todas las pantallas. */
+.social-admin-grid { align-items: stretch; }
+.social-admin-card { overflow: hidden; }
+.social-admin-card .social-preview { flex: none; }
+.admin-sidebar { overflow-y: auto; }
+.admin-sidebar .sidebar-bottom { padding-top: 20px; }
+.admin-content { min-width: 0; }
+.admin-event-top .status { text-align: center; }
+@media(max-width:1050px) {
+  .social-admin-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:800px) {
+  .map-container { height: 460px; }
+  .soldout-stamp { padding: 20px 26px; }
+  .soldout-stamp strong { font-size: 69px; }
+  .soldout-tape { min-height: 43px; font-size: 17px; }
+  .admin-content { padding: 26px 18px; }
+  .social-admin-grid { gap: 12px; }
+}
+@media(max-width:560px) {
+  .map-page .map-heading { gap: 20px; }
+  .map-page .map-heading h1 { font-size: 36px; }
+  .map-page .event-chip { width: 100%; min-width: 0; }
+  .map-container { height: 390px; }
+  .soldout-stamp { padding: 17px 16px; border-width: 3px; box-shadow: 6px 7px 0 #201b24; }
+  .soldout-stamp strong { font-size: 56px; margin: 10px 0; }
+  .soldout-stamp span,.soldout-stamp small { font-size: 8px; }
+  .soldout-tape { min-height: 36px; font-size: 13px; letter-spacing: .12em; }
+  .tape-top { top: 14%; }
+  .tape-bottom { bottom: 12%; }
+  .map-sidebar { padding: 20px; }
+  .social-admin-grid { grid-template-columns: 1fr; }
+  .social-preview { height: 200px; }
+  .admin-content { padding: 24px 14px; }
+  .admin-title-row { gap: 14px; }
+  .admin-event-top { flex-wrap: wrap; }
+  .admin-event-top .status { margin-left: auto; }
+  .price-editor { gap: 4px; margin: 0 14px; }
+  .price-editor input { font-size: 11px; }
+  .admin-event-foot { padding: 13px 14px; }
+  .admin-form { padding: 17px; }
+  .social-controls { padding: 15px; }
+}

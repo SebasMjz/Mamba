@@ -1,0 +1,198 @@
+/* Dirección visual MAMBA / corriente cromática.
+   Mantiene la arquitectura y las fotografías; esta capa se puede retirar
+   sin modificar la lógica ni los estilos anteriores. */
+:root {
+  --night: #0b0816;
+  --night-raised: #181129;
+  --night-muted: #302044;
+  --paper: #f5f0e9;
+  --electric: #bbf669;
+  --violet: #bb8cff;
+  --cyan: #77e8ef;
+  --secondary-on-dark: #e0d2ec;
+  background: var(--night);
+}
+.app-shell { background: var(--night); }
+.home-announcement {
+  background: linear-gradient(90deg,#af7cff,#f15bba 48%,#faaf72);
+  color: #130b22;
+}
+.home-announcement button { color: #130b22; }
+.site-header,.site-header.home-header,.site-header.header-light {
+  background: #0d0a18;
+  color: #faf5ff;
+  border-color: #594179;
+  box-shadow: 0 5px 24px #04020966;
+}
+.site-header .brand-with-mark>img,.site-header.home-header .brand-with-mark>img,
+.site-header.header-light .brand-with-mark>img { filter: brightness(0) invert(1); }
+.site-header .logo .brand-word,.site-header.header-light .logo .brand-word,
+.site-header .main-nav button { color: #faf5ff; }
+.site-header .logo .brand-word small,.site-header.header-light .logo .brand-word small { color: #cebae4; }
+.site-header .main-nav button:hover { color: var(--electric); }
+.site-header .header-cta,.site-header.header-light .header-cta {
+  background: var(--electric); color: #161022;
+}
+.site-header .header-cta:hover,.site-header.header-light .header-cta:hover { background: #dcffa7; }
+
+/* El fondo es abstracto y luminoso; el velo oscuro reserva contraste para texto. */
+.hero-editorial {
+  background: url('/neon-grain.svg') 0 0 / 280px 280px repeat,
+    url('/neon-current.svg') 55% 45% / cover no-repeat,
+    var(--night);
+}
+.hero-editorial:after {
+  background: linear-gradient(90deg,#0b0816f7 0%,#0b0816eb 28%,#0b0816b0 47%,#0b08161c 80%);
+  animation: none;
+}
+.hero-editorial .hero-noise { opacity: .07; background: url('/neon-grain.svg') 0 0 / 280px 280px repeat; }
+.hero-editorial .hero-topline,.hero-editorial .hero-action-list>a>span,
+.hero-editorial .hero-action-list>button>span { color: var(--cyan); }
+.hero-editorial .hero-line { background: var(--cyan); }
+.hero-editorial .hero-topline .live-dot { background: var(--electric); box-shadow: 0 0 0 4px #bbf66933; }
+.hero-editorial h1 { color: #faf5ff; text-shadow: none; }
+.hero-editorial h1 em { color: #ff91df; }
+.hero-editorial h1 .period { color: var(--electric); }
+.hero-editorial .hero-copy>p { color: #e9ddeb; }
+.hero-editorial .hero-action-list { border-color: #bea4d473; }
+.hero-editorial .hero-action-list>a,.hero-editorial .hero-action-list>button {
+  background: #100c20d9; border-color: #bea4d473; color: #fff9ff;
+}
+.hero-editorial .hero-action-list>a:hover,.hero-editorial .hero-action-list>button:hover { background: #2c1d49; }
+.hero-editorial .hero-action-list small { color: #decce8; }
+.deck-card {
+  background: #150f23;
+  border-color: #e7a5ff;
+  box-shadow: 5px 8px 0 #10091d,0 22px 42px #06030bc2;
+}
+.deck-card.deck-left,.deck-card.deck-right { filter: brightness(.82); }
+.deck-card.deck-front { filter: none; }
+.deck-card:focus-visible { outline-color: var(--electric); }
+
+/* El mismo pigmento cruza las tres secciones, sin cortes de color pastel. */
+.events-section,.instagram-section,.location-section { color: #f9f4ff; }
+.events-section {
+  background: linear-gradient(90deg,#100a1dd0 0%,#100b2093 70%,#100a1d7a),
+    url('/neon-grain.svg') 0 0 / 280px 280px repeat,
+    url('/neon-current.svg') 75% 48% / cover no-repeat;
+}
+.instagram-section {
+  background: linear-gradient(100deg,#0e091ac9 0%,#150b2382 75%),
+    url('/neon-grain.svg') 0 0 / 280px 280px repeat,
+    url('/neon-current.svg') 28% 42% / cover no-repeat;
+}
+.location-section {
+  background: linear-gradient(90deg,#0d0819f5 0%,#0d0819e3 54%,#0d081995 100%),
+    url('/neon-grain.svg') 0 0 / 280px 280px repeat,
+    url('/neon-current.svg') 85% 70% / cover no-repeat;
+}
+.events-section::before,.instagram-section::before,.location-section::before { background: #0d091b; }
+.events-section::after,.instagram-section::after {
+  background-image: linear-gradient(105deg,#4e28df 5%,#17bbdc 29%,#ec39b6 53%,#ff8153 76%,#4f37dd 95%);
+  opacity: .76;
+}
+.instagram-section::after { opacity: .64; }
+.events-section .events-head h2,.instagram-section .instagram-heading h2,
+.location-copy h2 { color: #faf5ff; }
+.events-section .events-head h2 em { color: var(--cyan); }
+.instagram-section .instagram-heading h2 em { color: #fda1d6; }
+.location-copy h2 em { color: var(--cyan); }
+.events-head p,.events-section .events-count,.instagram-section .instagram-heading p,
+.instagram-section .instagram-disclaimer,.location-copy p,.location-copy>span { color: var(--secondary-on-dark); }
+.instagram-section .section-kicker,.location-copy .section-kicker { color: var(--cyan); }
+.instagram-heading .section-kicker svg { color: var(--cyan); }
+
+/* Las cards recuerdan una entrada impresa: tinta oscura, marco iridiscente. */
+.events-section .select-card {
+  background: var(--night-raised);
+  border-color: #8369a5;
+  box-shadow: 10px 12px 0 #07040f91,12px 20px 34px #05020ccc;
+}
+.events-section .select-card:hover,.events-section .select-card:focus-within {
+  box-shadow: 12px 16px 0 #07040f91,18px 28px 40px #05020ce6;
+}
+.events-section .select-card::before,.instagram-post::after {
+  background-image: linear-gradient(90deg,#4a68ef,#51dce7,#f45abb,#ffac71,#4a68ef);
+}
+.events-section .select-card-info,.events-section .select-card-actions,
+.events-section .event-occupancy { background: var(--night-raised); }
+.events-section .select-card-info h3 { color: #fff8ff; }
+.events-section .select-card-info span:not(.select-card-arrow),
+.event-occupancy>div:first-child>span { color: var(--cyan); }
+.events-section .select-card-info p,.event-occupancy strong small { color: #d6c5e5; }
+.event-occupancy { color: #faf4ff; }
+.occupancy-track { background: #483659; }
+.select-card-arrow { background: #3b2a55; color: var(--electric); }
+.events-section .select-card:hover .select-card-arrow { background: #533b70; }
+.events-section .select-card-actions button {
+  background: var(--electric); color: #171021;
+}
+.events-section .select-card-actions button:hover { background: #d9ff9e; }
+.events-section .sold-out-event .select-card-actions button { background: #3c2e50; color: #faf4ff; }
+.events-section .sold-out-event .select-card-actions button:hover { background: #58416b; }
+.soldout-card-ribbon { background: repeating-linear-gradient(110deg,#c9fa75 0 24px,#a6e756 24px 34px,#1a1129 34px 39px); }
+
+.instagram-post { background: #191228; box-shadow: 9px 12px 0 #070410a6,15px 23px 30px #05020c94; }
+.instagram-post:hover,.instagram-post:focus-visible { box-shadow: 13px 16px 0 #070410a6,20px 30px 38px #05020cad; }
+.instagram-post-media { background: #472657; }
+.instagram-post:nth-child(2) .instagram-post-media { background: #194d68; }
+.instagram-post:nth-child(3) .instagram-post-media { background: #53305d; }
+.instagram-post-footer { color: #f9edff; }
+.instagram-post-footer svg { color: var(--electric); }
+.instagram-heading>a,.location-copy>a { background: var(--electric); color: #161022; }
+.instagram-heading>a:hover,.location-copy>a:hover { background: #d9ff9e; }
+.location-map { border-color: #aa83e6; box-shadow: 10px 12px 0 #482b7d; }
+.map-location-tag { background: #18112b; color: #f9f3ff; box-shadow: 2px 3px 0 #a76fe0; }
+.site-footer { background: #090713; }
+
+/* El siguiente paso conserva superficies claras para formularios y lectura. */
+.map-page,.booking-page {
+  background: linear-gradient(145deg,#1c0e32,#0d091c 55%,#20103a);
+  color: #faf5ff;
+}
+.map-page .back-link,.booking-page .back-link,
+.map-page .demo-label,.map-page .section-kicker,.booking-page .section-kicker { color: var(--cyan); }
+.map-heading h1,.booking-heading h1 { color: #faf5ff; }
+.map-heading h1 em,.booking-heading h1 em { color: #f898d0; }
+.map-heading p,.booking-heading p,.map-legend,.map-legend span:last-child { color: #e2d2ea; }
+.map-page .event-chip,.map-page .map-occupancy { background: #20152f; border-color: #7756a0; color: var(--cyan); }
+.map-page .event-chip strong,.map-page .map-occupancy strong { color: #faf5ff; }
+.map-page .event-chip small,.map-page .map-occupancy small { color: #e2d2ea; }
+.map-sidebar { border-color: #8564ad; }
+.map-container { border-color: #9377c0; box-shadow: 7px 7px 0 #784ab2; }
+.map-page .btn-orange,.booking-page .btn-orange { background: #a4ed77; color: #161022; }
+.map-page .btn-orange:hover,.booking-page .btn-orange:hover { background: #d3ffa1; }
+.booking-page.wrap {
+  background: linear-gradient(145deg,#1c0e32,#0d091c 55%,#20103a);
+}
+.booking-page .booking-panel,.booking-page .booking-summary { box-shadow: 7px 7px 0 #6a48a7; }
+.booking-page .summary-event-art { background: #130b21 url('/neon-current.svg') 76% center / cover; }
+.booking-page .summary-total strong { color: #813ec7; }
+
+/* Operación: misma familia cromática, sin ruido detrás de los datos. */
+.admin-shell { background: #f5f2f9; }
+.admin-sidebar { background: #160f27; border-color: #44305e; }
+.admin-sidebar>button.active { background: #3b2659; border-left-color: var(--electric); }
+.admin-sidebar>button:hover,.sidebar-bottom>button:hover { background: #332249; }
+.admin-header { background: #fff; }
+.admin-primary,.admin-view-switch button.active,.admin-subnav button.active { background: #503080; color: #fff; }
+.admin-primary:hover { background: #71459c; }
+.kpi.accent { background: #442368; border-color: #442368; }
+
+.app-shell ::selection { background: #bbf669; color: #120c1d; }
+.app-shell :is(button,a,input,select,.select-card):focus-visible { outline-color: var(--electric); }
+@media(max-width:800px) {
+  .site-header .main-nav,.site-header.home-header .main-nav {
+    background: #140d24; color: #faf5ff; border-bottom: 1px solid #6e4a96;
+  }
+  .site-header .main-nav button { color: #faf5ff; }
+  .hero-editorial:after { background: linear-gradient(90deg,#0b0816f4,#0b0816cf 56%,#0b081644); }
+}
+@media(max-width:560px) {
+  .hero-editorial { background-position: 0 0,58% center; }
+  .hero-editorial:after { background: linear-gradient(180deg,#0b0816ee 0%,#0b0816d2 44%,#0b081650 100%); }
+  .location-map { box-shadow: 7px 7px 0 #784ab2; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .events-section::after,.instagram-section::after { animation: none; }
+}
